@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+
+:root {
+  --background: #f0f4ff;
+  --foreground: #0f172a;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "PretendardVariable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 스크롤바 숨김 (모바일 느낌) */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* 버튼 기본 활성화 효과 */
+@layer utilities {
+  .btn-press {
+    @apply active:scale-95 transition-transform duration-100;
+  }
+
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/50;
+  }
+
+  .card-shadow {
+    box-shadow: 0 4px 24px -4px rgba(37, 99, 235, 0.12),
+                0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .card-shadow-lg {
+    box-shadow: 0 8px 40px -8px rgba(37, 99, 235, 0.2),
+                0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+}
