@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { getRecentAuthLogs, AuthLog } from "@/lib/supabase";
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
+  const [authLogs, setAuthLogs] = useState<AuthLog[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    getRecentAuthLogs(3).then(setAuthLogs).catch(console.error);
   }, []);
 
   return (
@@ -220,47 +223,58 @@ export default function Home() {
           </div>
 
           <div className="space-y-2.5">
-            {[
-              { label: "얼굴 인증 성공", time: "오늘 14:32", status: "success" },
-              { label: "얼굴 인증 성공", time: "어제 09:15", status: "success" },
-              { label: "얼굴 인증 실패", time: "어제 09:13", status: "fail" },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3"
-              >
-                <div
-                  className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    item.status === "success"
-                      ? "bg-emerald-100"
-                      : "bg-red-100"
-                  }`}
-                >
-                  {item.status === "success" ? (
-                    <svg className="h-4 w-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                  ) : (
-                    <svg className="h-4 w-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                    </svg>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-slate-700">{item.label}</p>
-                  <p className="text-[10px] text-slate-400">{item.time}</p>
-                </div>
-                <div
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                    item.status === "success"
-                      ? "bg-emerald-50 text-emerald-600"
-                      : "bg-red-50 text-red-500"
-                  }`}
-                >
-                  {item.status === "success" ? "성공" : "실패"}
-                </div>
+            {authLogs.length === 0 ? (
+              <div className="flex items-center justify-center rounded-xl bg-slate-50 px-4 py-6">
+                <p className="text-xs text-slate-400">인증 내역이 없습니다</p>
               </div>
-            ))}
+            ) : (
+              authLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3"
+                >
+                  <div
+                    className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                      log.success ? "bg-emerald-100" : "bg-red-100"
+                    }`}
+                  >
+                    {log.success ? (
+                      <svg className="h-4 w-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    ) : (
+                      <svg className="h-4 w-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-slate-700">
+                      {log.success
+                        ? `${log.matched_name ?? "알 수 없음"} 인증 성공`
+                        : "얼굴 인증 실패"}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      {new Date(log.attempted_at).toLocaleString("ko-KR", {
+                        month: "numeric",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                  </div>
+                  <div
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      log.success
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-red-50 text-red-500"
+                    }`}
+                  >
+                    {log.success ? "성공" : "실패"}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
